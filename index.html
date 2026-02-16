@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جعبه ابزار حرفه‌ای MAX</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#22d3ee">
+<style>
+:root{--bg:#020617;--card:#1e293b;--accent:#22d3ee;--text:#e6eef8}
+[data-theme="light"]{--bg:#f8fafc;--card:#fff;--accent:#0ea5b7;--text:#0f172a}
+*{box-sizing:border-box}
+body{margin:0;font-family:tahoma,system-ui;background:var(--bg);color:var(--text);padding:12px}
+.container{max-width:720px;margin:0 auto}
+.header{display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;color:var(--accent);font-size:20px}
+.card{background:var(--card);padding:12px;border-radius:12px;margin:12px 0;box-shadow:0 6px 18px rgba(0,0,0,0.35)}
+button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:var(--accent);color:#000;font-size:16px;cursor:pointer}
+.input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--text)}
+.row{display:flex;gap:8px}
+.small{width:auto;padding:8px}
+#out{min-height:140px;padding:10px;border-radius:8px;background:rgba(0,0,0,0.08);margin-top:8px;color:var(--text)}
+.footer{font-size:12px;color:rgba(255,255,255,0.6);text-align:center;margin:10px 0}
+.link-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.link-list a{display:block;padding:8px;border-radius:8px;background:rgba(255,255,255,0.03);text-decoration:none;color:var(--text);text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🧰 جعبه ابزار حرفه‌ای MAX</h1>
+    <div style="display:flex;gap:8px">
+      <button id="themeToggle" class="small">💡</button>
+      <button id="installBtn" class="small" style="display:none">نصب</button>
+    </div>
+  </div>
+
+  <!-- Search & Quick-links -->
+  <div class="card">
+    <input id="globalSearch" class="input" placeholder="جستجو کن (Enter): متن را وارد کن">
+    <div style="margin-top:8px" class="row">
+      <button class="small" onclick="searchEngine('google')">گوگل</button>
+      <button class="small" onclick="searchEngine('bing')">بینگ</button>
+      <button class="small" onclick="searchEngine('duck')">دوک‌داگو</button>
+      <button class="small" onclick="searchEngine('parsijoo')">پارسی‌جو</button>
+    </div>
+    <div style="margin-top:8px" class="link-list" id="trustedSites">
+      <!-- example trusted sites: edit these links as you like -->
+      <a href="https://f-droid.org" target="_blank">F-Droid</a>
+      <a href="https://github.com" target="_blank">GitHub</a>
+      <a href="https://sourceforge.net" target="_blank">SourceForge</a>
+      <a href="https://bazaar.com" target="_blank">Market (مثال)</a>
+    </div>
+  </div>
+
+  <!-- Tools -->
+  <div class="card" id="tools">
+    <div class="row">
+      <button onclick="calc()">🧮 ماشین حساب</button>
+      <button onclick="eng()">📐 مهندسی</button>
+      <button onclick="unit()">📏 تبدیل واحد</button>
+    </div>
+    <div class="row">
+      <button onclick="note()">📝 یادداشت</button>
+      <button onclick="exportNotes()">⬇️ خروجی</button>
+      <button onclick="importNotes()">⬆️ بازیابی</button>
+    </div>
+    <div class="row">
+      <button onclick="pdfExport()">🧾 PDF</button>
+      <button onclick="batteryStatus()">🔋 باتری</button>
+      <button onclick="geo()">📍 مکان</button>
+    </div>
+  </div>
+
+  <!-- Games -->
+  <div class="card">
+    <h3 style="margin:0 0 8px 0">🎮 بازی‌ها</h3>
+    <div class="row">
+      <button onclick="guess()">🎯 حدس عدد</button>
+      <button onclick="rps()">✊✋✌ سنگ-کاغذ-قیچی</button>
+      <button onclick="memoryGame()">🧠 حافظه</button>
+    </div>
+    <div class="row">
+      <button onclick="reaction()">⚡ واکنش</button>
+      <button onclick="clickSpeed()">🖱 سرعت کلیک</button>
+      <button onclick="timerUI()">⏱ تایمر</button>
+    </div>
+  </div>
+
+  <!-- Advanced / Extra -->
+  <div class="card">
+    <h3 style="margin:0 0 8px 0">🔧 ابزار ویژه</h3>
+    <div class="row">
+      <button onclick="qrGen()">🔎 QR ساز</button>
+      <button onclick="cleanAll()">🧹 پاکسازی</button>
+      <button onclick="showSysInfo()">ℹ️ مشخصات دستگاه</button>
+    </div>
+    <div style="margin-top:8px">
+      <button onclick="openCustomTools()">➕ افزودن ابزار دلخواه</button>
+    </div>
+  </div>
+
+  <div id="out">خوش آمدید — یکی از ابزارها را انتخاب کنید.</div>
+
+  <div class="footer">نسخه آزمایشی — برای ساخت APK از PWABuilder استفاده کنید. برای قابلیت‌های نیتیو راهنمای انتهایی را ببین</div>
+</div>
+
+<input id="filePicker" type="file" style="display:none" accept=".json,text/*">
+
+<script>
+/* ---------- Theme & Install ---------- */
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.onclick = () => {
+  const t = document.documentElement.getAttribute('data-theme') === 'light' ? '' : 'light';
+  if(t) document.documentElement.setAttribute('data-theme','light'); else document.documentElement.removeAttribute('data-theme');
+  localStorage.setItem('theme', t);
+};
+if(localStorage.getItem('theme')==='light') document.documentElement.setAttribute('data-theme','light');
+
+/* PWA install prompt handling */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); deferredPrompt = e; document.getElementById('installBtn').style.display='inline-block';
+});
+document.getElementById('installBtn').addEventListener('click', async ()=>{
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt = null; }
+});
+
+/* ---------- Search ---------- */
+document.getElementById('globalSearch').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter') {
+    const q = e.target.value.trim();
+    if(!q) return alert('عبارت جستجو را وارد کنید');
+    window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+  }
+});
+function searchEngine(name){
+  const q = document.getElementById('globalSearch').value.trim();
+  if(!q){ alert('متن جستجو را وارد کنید'); return; }
+  let u = '';
+  if(name==='google') u = 'https://www.google.com/search?q='+encodeURIComponent(q);
+  if(name==='bing') u = 'https://www.bing.com/search?q='+encodeURIComponent(q);
+  if(name==='duck') u = 'https://duckduckgo.com/?q='+encodeURIComponent(q);
+  if(name==='parsijoo') u = 'https://parsijoo.ir/search?q='+encodeURIComponent(q);
+  window.open(u,'_blank');
+}
+
+/* ---------- Notes ---------- */
+function note(){
+  const t = prompt('یادداشت جدید:');
+  if(!t) return;
+  const notes = JSON.parse(localStorage.getItem('notes')||'[]');
+  notes.unshift({text:t,time:new Date().toLocaleString()});
+  localStorage.setItem('notes', JSON.stringify(notes));
+  document.getElementById('out').innerHTML = 'یادداشت ذخیره شد ✔️';
+}
+function exportNotes(){
+  const data = localStorage.getItem('notes') || '[]';
+  const blob = new Blob([data], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'toolboxmax_notes.json'; a.click();
+}
+function importNotes(){
+  const fp = document.getElementById('filePicker');
+  fp.onchange = ()=>{ const f = fp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ JSON.parse(r.result); localStorage.setItem('notes', r.result); document.getElementById('out').innerHTML='بازیابی انجام شد'; }catch(e){ alert('فایل نامعتبر'); } }; r.readAsText(f); };
+  fp.click();
+}
+
+/* ---------- PDF export (print) ---------- */
+function pdfExport(){
+  const notes = JSON.parse(localStorage.getItem('notes')||'[]');
+  const t = notes.map(n=>n.time+' — '+n.text).join('\\n\\n') || 'یادداشتی وجود ندارد';
+  const w = window.open('','_blank'); w.document.write('<pre style="font-family:tahoma;">'+t+'</pre>'); w.document.close(); w.print();
+}
+
+/* ---------- Battery ---------- */
+function batteryStatus(){
+  if(!navigator.getBattery) { document.getElementById('out').innerHTML='دسترسی به باتری پشتیبانی نمی‌شود'; return; }
+  navigator.getBattery().then(b=>{
+    document.getElementById('out').innerHTML = 'باتری: '+Math.round(b.level*100)+'٪ — ' + (b.charging? 'در حال شارژ':'غیر شارژ');
+  });
+}
+
+/* ---------- Geo ---------- */
+function geo(){
+  if(!navigator.geolocation) return alert('موقعیت‌یاب پشتیبانی نمی‌شود');
+  navigator.geolocation.getCurrentPosition(p=>{
+    const c = p.coords; document.getElementById('out').innerHTML = 'lat:'+c.latitude.toFixed(6)+', lon:'+c.longitude.toFixed(6);
+  }, e=> alert('خطا در دریافت موقعیت: '+e.message));
+}
+
+/* ---------- Simple Tools (Calc/Eng/Unit) ---------- */
+function calc(){ const a=Number(prompt('عدد اول:')), b=Number(prompt('عدد دوم:')); if(isNaN(a)||isNaN(b)){ alert('عدد معتبر'); return;} document.getElementById('out').innerHTML = 'جمع: '+(a+b)+' — تفریق: '+(a-b)+' — ضرب: '+(a*b)+' — تقسیم: '+(b? (a/b).toFixed(4): 'تقسیم بر صفر'); }
+function eng(){ const x=Number(prompt('عدد:')); if(isNaN(x)){ alert('عدد معتبر'); return;} document.getElementById('out').innerHTML = 'جذر:'+Math.sqrt(x).toFixed(6)+' — x²:'+Math.pow(x,2).toFixed(4); }
+function unit(){ const m=Number(prompt('مقدار (متر):')); if(isNaN(m)){ alert('عدد معتبر'); return;} document.getElementById('out').innerHTML = m+' متر = '+(m*100)+' سانتی‌متر'; }
+
+/* ---------- Games ---------- */
+function guess(){ const n = Math.floor(Math.random()*100)+1; const g=Number(prompt('عدد 1-100 را حدس بزن')); if(g===n) document.getElementById('out').innerHTML='🎉 درست'; else document.getElementById('out').innerHTML='❌ عدد: '+n; }
+function rps(){ const opt=['سنگ','کاغذ','قیچی']; const c=opt[Math.floor(Math.random()*3)]; const u=prompt('سنگ/کاغذ/قیچی'); if(!u) return; if(!opt.includes(u)) return alert('ورودی نامعتبر'); let res = (u===c)?'مساوی':(((u==='سنگ'&&c==='قیچی')||(u==='قیچی'&&c==='کاغذ')||(u==='کاغذ'&&c==='سنگ'))?'تو بردی':'بازنده'); document.getElementById('out').innerHTML='تو:'+u+' — کامپیوتر:'+c+' — '+res; }
+function memoryGame(){ const n=Math.floor(Math.random()*9000)+1000; alert('عدد را ببین: '+n); setTimeout(()=>{ const g=prompt('عدد را وارد کن'); document.getElementById('out').innerHTML=(g==n)?'🧠 عالی':'❌ عدد: '+n; },3000); }
+async function reaction(){ document.getElementById('out').innerHTML='صبر کن...'; await new Promise(r=>setTimeout(r,1500+Math.random()*2500)); const start=Date.now(); document.getElementById('out').innerHTML='<button id="btnNow">الان بزن</button>'; document.getElementById('btnNow').onclick=()=>{ document.getElementById('out').innerHTML='زمان: '+(Date.now()-start)+' ms'; }; }
+function clickSpeed(){ let c=0; const start=Date.now(); document.getElementById('out').innerHTML='<button id="cs">کلیک کن</button><div id="info"></div>'; document.getElementById('cs').onclick=()=>{ c++; document.getElementById('info').innerText='تعداد: '+c; if(c>=10){ const dt=Date.now()-start; document.getElementById('out').innerHTML='۱۰ کلیک در '+dt+' ms'; } } }
+function timerUI(){ const s=Number(prompt('ثانیه:')); if(isNaN(s)) return alert('عدد وارد کنید'); let t=s; document.getElementById('out').innerHTML='⏱ '+t; const iv=setInterval(()=>{ t--; if(t<=0){ clearInterval(iv); document.getElementById('out').innerHTML='⏰ پایان'; } else document.getElementById('out').innerHTML='⏱ '+t; },1000); }
+
+/* ---------- QR (simple text) ---------- */
+function qrGen(){ const txt=prompt('متن یا لینک برای QR'); if(!txt) return; // show text or provide URL to external generator
+  const w=window.open('https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(txt),'_blank'); // uses external generator (online)
+}
+
+/* ---------- Other tools ---------- */
+function cleanAll(){ if(confirm('پاکسازی کش و داده‌های برنامه؟')){ caches.keys().then(k=>k.forEach(k1=>caches.delete(k1))); localStorage.clear(); alert('پاک شد'); } }
+function showSysInfo(){ document.getElementById('out').innerHTML = 'UserAgent: '+navigator.userAgent; }
+
+/* Add custom tool example */
+function openCustomTools(){ const url = prompt('آدرس ابزار یا لینک را وارد کن'); if(!url) return; window.open(url,'_blank'); }
+
+/* ---------- Service Worker registration ---------- */
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+
+/* ---------- Notes: Further native features ---------- */
+/*
+  - اگر می‌خواهید اسکن QR آفلاین، نوتیفیکیشن نیتیو یا دسترسی فایل کامل داشته باشید:
+    • باید پروژه را با Cordova یا Capacitor بسازید و پلاگین‌های مربوطه را اضافه کنید (مثلاً cordova-plugin-qrscanner، cordova-plugin-local-notifications، cordova-plugin-file).
+    • من می‌تونم فهرست دقیق پلاگین‌ها و دستورات cordova را برات بنویسم.
+*/
+</script>
+</body>
+</html>
